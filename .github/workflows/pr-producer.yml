@@ -1,0 +1,14 @@
+name: PR producer
+
+on:
+  pull_request:
+    types: [ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  mark:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "pull request producer completed"
