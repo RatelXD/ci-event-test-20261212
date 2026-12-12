@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   safe-probe:
-    if: ${{ (github.event.workflow_run.event == 'pull_request_review' || github.event.workflow_run.event == 'pull_request_review_comment') && github.event.workflow_run.head_sha == 'f506788583793cb864d47324e1da6cbe179a6337' }}
+    if: ${{ (github.event.workflow_run.event == 'pull_request_review' || github.event.workflow_run.event == 'pull_request_review_comment') && github.event.workflow_run.head_sha == '6ae900592ffe77e084777ac51a63f6b0e1ffc6e1' }}
     runs-on: ubuntu-latest
     steps:
       - name: Record event identity without secrets
