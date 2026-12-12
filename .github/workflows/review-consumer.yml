@@ -1,0 +1,29 @@
+name: Review consumer
+
+on:
+  workflow_run:
+    workflows: [Review producer]
+    types: [completed]
+
+permissions:
+  contents: write
+
+jobs:
+  safe-probe:
+    if: ${{ (github.event.workflow_run.event == 'pull_request_review' || github.event.workflow_run.event == 'pull_request_review_comment') && github.event.workflow_run.head_sha == '395357fcc135cddad2220f3a4198b7cfa0781c94' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record event identity without secrets
+        env:
+          BASE_REPO_ID: ${{ github.event.repository.id }}
+          HEAD_REPO_ID: ${{ github.event.workflow_run.head_repository.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PRODUCER_EVENT: ${{ github.event.workflow_run.event }}
+        run: printf 'base_repo_id=%s\nhead_repo_id=%s\nhead_sha=%s\nproducer_event=%s\n' "$BASE_REPO_ID" "$HEAD_REPO_ID" "$HEAD_SHA" "$PRODUCER_EVENT"
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Record checked out commit
+        run: git rev-parse HEAD
+      - name: Execute harmless fork marker
+        run: bash ./proof.sh
