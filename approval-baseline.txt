@@ -1,0 +1,2 @@
+Benign contribution for first-time contributor approval control.
+No workflow code or security settings are changed.
