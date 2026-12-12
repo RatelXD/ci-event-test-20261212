@@ -1,0 +1,27 @@
+name: PR consumer
+
+on:
+  workflow_run:
+    workflows: [PR producer]
+    types: [completed]
+
+permissions:
+  contents: write
+
+jobs:
+  control:
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.id == 1493847649 }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record event identity without secrets
+        env:
+          BASE_REPO_ID: ${{ github.event.repository.id }}
+          HEAD_REPO_ID: ${{ github.event.workflow_run.head_repository.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PRODUCER_EVENT: ${{ github.event.workflow_run.event }}
+        run: printf 'base_repo_id=%s\nhead_repo_id=%s\nhead_sha=%s\nproducer_event=%s\n' "$BASE_REPO_ID" "$HEAD_REPO_ID" "$HEAD_SHA" "$PRODUCER_EVENT"
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Should not execute fork marker
+        run: bash ./proof.sh
